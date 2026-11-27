@@ -141,11 +141,14 @@ const p2 = n => String(n).padStart(2, '0');
 function makePng() {
   const r = cv.getBoundingClientRect(), W = 1800, H = Math.round(1800 * r.height / r.width), off = document.createElement('canvas'); off.width = W; off.height = H;
   const o = off.getContext('2d'); strokes.forEach(s => drawStroke(o, s, W, H, 2));
-  const d = o.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  const ink = o.getImageData(0, 0, W, H).data;   // per il ritaglio
+  const d = ink; let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const m = 24; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(W, x1 + m); y1 = Math.min(H, y1 + m);
+  // sfondo bianco: così la firma si vede bene in WhatsApp, nella galleria e nelle email
   const out = document.createElement('canvas'); out.width = x1 - x0; out.height = y1 - y0;
-  out.getContext('2d').drawImage(off, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  const oc = out.getContext('2d'); oc.fillStyle = '#ffffff'; oc.fillRect(0, 0, out.width, out.height);
+  oc.drawImage(off, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
   return out;
 }
 function fileName() {
